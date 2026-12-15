@@ -1,0 +1,156 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ProjeTakip.MainWindow"
+        Title="Proje Takipçisi"
+        Width="900" Height="820"
+        MinWidth="760" MinHeight="520"
+        Background="#F4F6FA"
+        RequestedThemeVariant="Light">
+
+    <Window.Styles>
+        <!-- Ortak buton görünümü -->
+        <Style Selector="Button">
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="FontSize" Value="15"/>
+        </Style>
+        <!-- Ana işlem: tek belirgin vurgu rengi -->
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#2F6FED"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#245BCC"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.danger">
+            <Setter Property="Foreground" Value="#C62828"/>
+        </Style>
+        <Style Selector="Button.dangerSolid">
+            <Setter Property="Background" Value="#C62828"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.dangerSolid:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#A61F1F"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <!-- Kart yüzeyi -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="BoxShadow" Value="0 2 10 0 #14000000"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#4A5568"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        <Style Selector="TextBlock.cardTitle">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#1A202C"/>
+        </Style>
+    </Window.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto">
+        <Grid Margin="28" RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*,20,340">
+
+            <!-- Başlık -->
+            <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Spacing="4" Margin="0,0,0,20">
+                <TextBlock Text="Proje Takipçisi" FontSize="28" FontWeight="Bold" Foreground="#1A202C"/>
+                <TextBlock Text="Projelerini ekle, ilerlemesini güncelle, durumuna göre filtrele."
+                           FontSize="16" Foreground="#4A5568"/>
+            </StackPanel>
+
+            <!-- Arama ve filtre -->
+            <Border Grid.Row="1" Grid.ColumnSpan="3" Classes="card" Margin="0,0,0,20" Padding="16">
+                <Grid ColumnDefinitions="*,12,180,12,Auto">
+                    <TextBox Grid.Column="0" x:Name="AramaKutusu" FontSize="15"/>
+                    <ComboBox Grid.Column="2" x:Name="DurumFiltresi" SelectedIndex="0"
+                              HorizontalAlignment="Stretch" FontSize="15">
+                        <ComboBoxItem Content="Tüm durumlar"/>
+                        <ComboBoxItem Content="Planlandı"/>
+                        <ComboBoxItem Content="Devam Ediyor"/>
+                        <ComboBoxItem Content="Tamamlandı"/>
+                    </ComboBox>
+                    <Button Grid.Column="4" x:Name="FiltreTemizleButonu" Content="Filtreyi kaldır"/>
+                </Grid>
+            </Border>
+
+            <!-- Proje listesi -->
+            <Border Grid.Row="2" Grid.Column="0" Classes="card">
+                <Grid RowDefinitions="Auto,*">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                        <TextBlock Classes="cardTitle" Text="Projeler"/>
+                        <TextBlock Grid.Column="1" x:Name="SayacMetni" FontSize="14"
+                                   Foreground="#718096" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ListBox Grid.Row="1" x:Name="ProjeListesi" FontSize="16"
+                             Background="Transparent" MinHeight="200"/>
+                </Grid>
+            </Border>
+
+            <!-- Form / ayrıntı -->
+            <Border Grid.Row="2" Grid.Column="2" Classes="card" VerticalAlignment="Top">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="cardTitle" x:Name="FormBasligi" Text="Yeni proje"/>
+
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="Proje adı *"/>
+                        <TextBox x:Name="AdKutusu" FontSize="15"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="Sorumlu *"/>
+                        <TextBox x:Name="SorumluKutusu" FontSize="15"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="İlerleme (%) * · 0–100"/>
+                        <TextBox x:Name="IlerlemeKutusu" FontSize="15"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="Durum"/>
+                        <ComboBox x:Name="DurumKutusu" SelectedIndex="0"
+                                  HorizontalAlignment="Stretch" FontSize="15">
+                            <ComboBoxItem Content="Planlandı"/>
+                            <ComboBoxItem Content="Devam Ediyor"/>
+                            <ComboBoxItem Content="Tamamlandı"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="Not (isteğe bağlı)"/>
+                        <TextBox x:Name="NotKutusu" FontSize="15" Height="96"
+                                 AcceptsReturn="True" TextWrapping="Wrap"
+                                 VerticalContentAlignment="Top"/>
+                    </StackPanel>
+
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0">
+                        <Button x:Name="EkleButonu" Classes="primary" Content="Ekle"/>
+                        <Button x:Name="GuncelleButonu" Content="Güncelle"/>
+                        <Button x:Name="SilButonu" Classes="danger" Content="Sil"/>
+                        <Button x:Name="TemizleButonu" Content="Formu temizle"/>
+                    </WrapPanel>
+
+                    <!-- Silme onayı -->
+                    <Border x:Name="OnayPaneli" IsVisible="False" Background="#FDECEC"
+                            CornerRadius="10" Padding="12">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="OnayMetni" TextWrapping="Wrap" FontSize="14"
+                                       Foreground="#7A1C1C"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="SilOnayButonu" Classes="dangerSolid" Content="Evet, sil"/>
+                                <Button x:Name="SilIptalButonu" Content="İptal"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Mesaj alanı -->
+            <Border Grid.Row="3" Grid.ColumnSpan="3" x:Name="MesajKutusu" Margin="0,20,0,0"
+                    CornerRadius="10" Padding="14,10" Background="#E8EEF9">
+                <TextBlock x:Name="MesajMetni" FontSize="15" Foreground="#1A202C" TextWrapping="Wrap"/>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</Window>

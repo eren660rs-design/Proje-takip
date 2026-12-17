@@ -241,7 +241,6 @@ public partial class MainWindow : Window
         OnayPaneli.IsVisible = false;
         MesajGoster("Silme iptal edildi.", MesajTuru.Bilgi);
     }
-
     private void SilmeyiOnayla()
     {
         if (_secili == null) return;

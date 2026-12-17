@@ -22,10 +22,7 @@ public class JsonDepo
         DosyaYolu = Path.Combine(AppContext.BaseDirectory, dosyaAdi);
     }
 
-    /// <summary>
-    /// Dosya yoksa boş liste döner. Dosya bozuksa hata mesajı ile boş liste döner.
-    /// </summary>
-    public List<Proje> Yukle(out string? hata)
+     public List<Proje> Yukle(out string? hata)
     {
         hata = null;
         if (!File.Exists(DosyaYolu))

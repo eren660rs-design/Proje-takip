@@ -2,8 +2,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="ProjeTakip.MainWindow"
         Title="Proje Takipçisi"
-        Width="900" Height="820"
-        MinWidth="760" MinHeight="520"
+        Width="1100" Height="900"
+        MinWidth="940" MinHeight="600"
         Background="#F4F6FA"
         RequestedThemeVariant="Light">
 
@@ -53,18 +53,22 @@
         </Style>
     </Window.Styles>
 
-    <ScrollViewer HorizontalScrollBarVisibility="Auto">
-        <Grid Margin="28" RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*,20,340">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="28" RowDefinitions="Auto,*,Auto">
 
             <!-- Başlık -->
-            <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Spacing="4" Margin="0,0,0,20">
+            <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,12">
                 <TextBlock Text="Proje Takipçisi" FontSize="28" FontWeight="Bold" Foreground="#1A202C"/>
-                <TextBlock Text="Projelerini ekle, ilerlemesini güncelle, durumuna göre filtrele."
+                <TextBlock Text="Projelerini ekle, ilerlemesini güncelle, tarihlerini takvimden takip et."
                            FontSize="16" Foreground="#4A5568"/>
             </StackPanel>
 
+            <TabControl Grid.Row="1" x:Name="Sekmeler" Padding="0,12,0,0">
+            <TabItem Header="Projeler" FontSize="18">
+            <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,20,340">
+
             <!-- Arama ve filtre -->
-            <Border Grid.Row="1" Grid.ColumnSpan="3" Classes="card" Margin="0,0,0,20" Padding="16">
+            <Border Grid.Row="0" Grid.ColumnSpan="3" Classes="card" Margin="0,0,0,20" Padding="16">
                 <Grid ColumnDefinitions="*,12,180,12,Auto">
                     <TextBox Grid.Column="0" x:Name="AramaKutusu" FontSize="15"/>
                     <ComboBox Grid.Column="2" x:Name="DurumFiltresi" SelectedIndex="0"
@@ -79,7 +83,7 @@
             </Border>
 
             <!-- Proje listesi -->
-            <Border Grid.Row="2" Grid.Column="0" Classes="card">
+            <Border Grid.Row="1" Grid.Column="0" Classes="card">
                 <Grid RowDefinitions="Auto,*">
                     <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
                         <TextBlock Classes="cardTitle" Text="Projeler"/>
@@ -92,7 +96,7 @@
             </Border>
 
             <!-- Form / ayrıntı -->
-            <Border Grid.Row="2" Grid.Column="2" Classes="card" VerticalAlignment="Top">
+            <Border Grid.Row="1" Grid.Column="2" Classes="card" VerticalAlignment="Top">
                 <StackPanel Spacing="12">
                     <TextBlock Classes="cardTitle" x:Name="FormBasligi" Text="Yeni proje"/>
 
@@ -117,6 +121,23 @@
                             <ComboBoxItem Content="Tamamlandı"/>
                         </ComboBox>
                     </StackPanel>
+                    <Grid ColumnDefinitions="*,10,*">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Classes="label" Text="Başlangıç"/>
+                            <CalendarDatePicker x:Name="BaslangicSecici" FontSize="15"
+                                                HorizontalAlignment="Stretch"
+                                                SelectedDateFormat="Custom" CustomDateFormatString="dd.MM.yyyy"
+                                                PlaceholderText="gg.aa.yyyy"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Classes="label" Text="Teslim tarihi"/>
+                            <CalendarDatePicker x:Name="TeslimSecici" FontSize="15"
+                                                HorizontalAlignment="Stretch"
+                                                SelectedDateFormat="Custom" CustomDateFormatString="dd.MM.yyyy"
+                                                PlaceholderText="gg.aa.yyyy"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="EklenmeMetni" FontSize="13" Foreground="#718096"/>
                     <StackPanel>
                         <TextBlock Classes="label" Text="Not (isteğe bağlı)"/>
                         <TextBox x:Name="NotKutusu" FontSize="15" Height="96"
@@ -146,8 +167,57 @@
                 </StackPanel>
             </Border>
 
+            </Grid>
+            </TabItem>
+
+            <!-- Takvim sekmesi -->
+            <TabItem Header="Takvim" FontSize="18">
+                <Grid ColumnDefinitions="*,20,300">
+                    <Border Grid.Column="0" Classes="card">
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            <Grid ColumnDefinitions="Auto,*,Auto,8,Auto" Margin="0,0,0,12">
+                                <Button Grid.Column="0" x:Name="OncekiAyButonu" Content="‹" Padding="14,6" FontSize="18"/>
+                                <TextBlock Grid.Column="1" x:Name="AyBasligi" Classes="cardTitle"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" x:Name="BugunButonu" Content="Bugün" Padding="12,6"/>
+                                <Button Grid.Column="4" x:Name="SonrakiAyButonu" Content="›" Padding="14,6" FontSize="18"/>
+                            </Grid>
+                            <UniformGrid Grid.Row="1" Columns="7" Margin="0,0,0,6">
+                                <TextBlock Text="Pzt" Classes="label" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Sal" Classes="label" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Çar" Classes="label" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Per" Classes="label" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Cum" Classes="label" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Cmt" Classes="label" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Paz" Classes="label" HorizontalAlignment="Center"/>
+                            </UniformGrid>
+                            <UniformGrid Grid.Row="2" x:Name="TakvimIzgara" Columns="7" Rows="6"
+                                         ColumnSpacing="4" RowSpacing="4" MinHeight="480"/>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="2" Spacing="20">
+                        <Border Classes="card">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="cardTitle" Text="Yaklaşan teslimler"/>
+                                <StackPanel x:Name="TeslimListesi" Spacing="8"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="card">
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="cardTitle" Text="Gösterim"/>
+                                <StackPanel x:Name="Aciklamalar" Spacing="6"/>
+                                <TextBlock Text="Takvimdeki bir projeye tıklayınca Projeler sekmesinde açılır."
+                                           FontSize="13" Foreground="#718096" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+            </TabControl>
+
             <!-- Mesaj alanı -->
-            <Border Grid.Row="3" Grid.ColumnSpan="3" x:Name="MesajKutusu" Margin="0,20,0,0"
+            <Border Grid.Row="2" x:Name="MesajKutusu" Margin="0,20,0,0"
                     CornerRadius="10" Padding="14,10" Background="#E8EEF9">
                 <TextBlock x:Name="MesajMetni" FontSize="15" Foreground="#1A202C" TextWrapping="Wrap"/>
             </Border>

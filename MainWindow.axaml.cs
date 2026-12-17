@@ -3,7 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Media;
 using ProjeTakip.Models;
 using ProjeTakip.Services;
@@ -16,6 +20,8 @@ public partial class MainWindow : Window
     private readonly List<Proje> _projeler;
     private Proje? _secili;
     private bool _listeYenileniyor;
+    private DateTime _takvimAyi = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private static readonly CultureInfo Tr = new("tr-TR");
 
     private enum MesajTuru { Bilgi, Basari, Hata }
 
@@ -37,6 +43,11 @@ public partial class MainWindow : Window
         AramaKutusu.TextChanged += (_, _) => ListeyiYenile();
         DurumFiltresi.SelectionChanged += (_, _) => ListeyiYenile();
         ProjeListesi.SelectionChanged += (_, _) => SecimDegisti();
+
+        OncekiAyButonu.Click += (_, _) => { _takvimAyi = _takvimAyi.AddMonths(-1); TakvimiCiz(); };
+        SonrakiAyButonu.Click += (_, _) => { _takvimAyi = _takvimAyi.AddMonths(1); TakvimiCiz(); };
+        BugunButonu.Click += (_, _) => { _takvimAyi = new(DateTime.Today.Year, DateTime.Today.Month, 1); TakvimiCiz(); };
+        AciklamalariCiz();
 
         ListeyiYenile();
         FormuTemizle();
@@ -73,6 +84,8 @@ public partial class MainWindow : Window
         ProjeListesi.SelectedItem = _secili != null && gorunen.Contains(_secili) ? _secili : null;
         _listeYenileniyor = false;
 
+        TakvimiCiz();
+
         SayacMetni.Text = gorunen.Count == _projeler.Count
             ? $"{_projeler.Count} proje"
             : $"{gorunen.Count} / {_projeler.Count} proje";
@@ -103,8 +116,14 @@ public partial class MainWindow : Window
         IlerlemeKutusu.Text = p.Ilerleme.ToString();
         DurumKutusu.SelectedIndex = (int)p.Durum;
         NotKutusu.Text = p.Not;
+        BaslangicSecici.SelectedDate = p.BaslangicTarihi;
+        TeslimSecici.SelectedDate = p.TeslimTarihi;
+        EklenmeMetni.Text = p.EklenmeTarihi is { } e
+            ? $"Eklenme: {e.ToString("dd MMMM yyyy, HH:mm", Tr)}"
+            : "Eklenme tarihi kayıtlı değil (eski kayıt).";
         FormBasligi.Text = "Seçili proje";
-        MesajGoster($"\"{p.Ad}\" seçildi. Sorumlu: {p.Sorumlu}, ilerleme: %{p.Ilerleme}, durum: {Proje.DurumYazisi(p.Durum)}.",
+        MesajGoster($"\"{p.Ad}\" seçildi. Sorumlu: {p.Sorumlu}, ilerleme: %{p.Ilerleme}, durum: {Proje.DurumYazisi(p.Durum)}"
+                    + (p.TeslimTarihi != null ? $", teslim: {Proje.TarihYazisi(p.TeslimTarihi)} ({p.TeslimOzeti})." : "."),
             MesajTuru.Bilgi);
     }
 
@@ -116,6 +135,9 @@ public partial class MainWindow : Window
         IlerlemeKutusu.Text = "";
         DurumKutusu.SelectedIndex = 0;
         NotKutusu.Text = "";
+        BaslangicSecici.SelectedDate = DateTime.Today;
+        TeslimSecici.SelectedDate = null;
+        EklenmeMetni.Text = "Eklenme tarihi kaydederken otomatik yazılır.";
         FormBasligi.Text = "Yeni proje";
         OnayPaneli.IsVisible = false;
 
@@ -159,13 +181,26 @@ public partial class MainWindow : Window
             return null;
         }
 
+        var baslangic = BaslangicSecici.SelectedDate?.Date;
+        var teslim = TeslimSecici.SelectedDate?.Date;
+        if (baslangic != null && teslim != null && teslim < baslangic)
+        {
+            MesajGoster("Teslim tarihi başlangıç tarihinden önce olamaz.", MesajTuru.Hata);
+            TeslimSecici.Focus();
+            return null;
+        }
+
         var durum = (ProjeDurumu)Math.Max(0, DurumKutusu.SelectedIndex);
 
         // İş kuralı: %100 olan proje tamamlanmış sayılır.
         if (ilerleme == 100)
             durum = ProjeDurumu.Tamamlandi;
 
-        return new Proje { Ad = ad, Sorumlu = sorumlu, Ilerleme = ilerleme, Durum = durum, Not = notMetni };
+        return new Proje
+        {
+            Ad = ad, Sorumlu = sorumlu, Ilerleme = ilerleme, Durum = durum, Not = notMetni,
+            BaslangicTarihi = baslangic, TeslimTarihi = teslim
+        };
     }
 
     private bool AyniAdVar(string ad, Proje? haric) =>
@@ -184,6 +219,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        yeni.EklenmeTarihi = DateTime.Now;
         _projeler.Add(yeni);
         if (!Kaydet()) { _projeler.Remove(yeni); return; }
 
@@ -214,6 +250,8 @@ public partial class MainWindow : Window
         _secili.Ilerleme = yeni.Ilerleme;
         _secili.Durum = yeni.Durum;
         _secili.Not = yeni.Not;
+        _secili.BaslangicTarihi = yeni.BaslangicTarihi;
+        _secili.TeslimTarihi = yeni.TeslimTarihi;
         if (!Kaydet()) return;
 
         DurumKutusu.SelectedIndex = (int)_secili.Durum;
@@ -267,6 +305,240 @@ public partial class MainWindow : Window
             MesajGoster("Kayıt dosyasına yazılamadı: " + ex.Message, MesajTuru.Hata);
             return false;
         }
+    }
+
+    // ---------- Takvim ----------
+
+    private static readonly IBrush KenarRengi = Brush.Parse("#E2E8F0");
+
+    private static Color DurumRengi(Proje p) =>
+        p.Gecikti ? Color.Parse("#C62828") : p.Durum switch
+        {
+            ProjeDurumu.Planlandi => Color.Parse("#7C5CD6"),
+            ProjeDurumu.DevamEdiyor => Color.Parse("#2F6FED"),
+            _ => Color.Parse("#2E9E5B")
+        };
+
+    private enum OlayTuru { Eklendi, Baslangic, Teslim }
+
+    private static string OlayIsareti(OlayTuru t) => t switch
+    {
+        OlayTuru.Eklendi => "＋",
+        OlayTuru.Baslangic => "▸",
+        _ => "⚑"
+    };
+
+    private void TakvimiCiz()
+    {
+        AyBasligi.Text = _takvimAyi.ToString("MMMM yyyy", Tr);
+        TakvimIzgara.Children.Clear();
+
+        // Pazartesiden başlayan 6 haftalık ızgara.
+        var fark = ((int)_takvimAyi.DayOfWeek + 6) % 7;
+        var ilkGun = _takvimAyi.AddDays(-fark);
+
+        for (var i = 0; i < 42; i++)
+            TakvimIzgara.Children.Add(GunHucresi(ilkGun.AddDays(i)));
+
+        TeslimListesiniCiz();
+    }
+
+    private Control GunHucresi(DateTime gun)
+    {
+        var buAy = gun.Month == _takvimAyi.Month;
+        var bugun = gun == DateTime.Today;
+
+        var olaylar = new List<(Proje p, OlayTuru tur)>();
+        foreach (var p in _projeler)
+        {
+            if (p.TeslimTarihi?.Date == gun) olaylar.Add((p, OlayTuru.Teslim));
+            if (p.BaslangicTarihi?.Date == gun) olaylar.Add((p, OlayTuru.Baslangic));
+            if (p.EklenmeTarihi?.Date == gun) olaylar.Add((p, OlayTuru.Eklendi));
+        }
+        olaylar = olaylar.OrderByDescending(o => o.tur).ToList();
+
+        var dock = new DockPanel { LastChildFill = true };
+
+        var gunNo = new TextBlock
+        {
+            Text = gun.Day.ToString(),
+            FontSize = 13,
+            FontWeight = bugun ? FontWeight.Bold : FontWeight.Normal,
+            Foreground = bugun ? Brush.Parse("#2F6FED") : Brush.Parse("#4A5568"),
+            Margin = new Thickness(2, 0, 0, 2)
+        };
+        DockPanel.SetDock(gunNo, Dock.Top);
+        dock.Children.Add(gunNo);
+
+        // Alt kısım: o gün süren her proje için ince bir şerit (başlangıç → teslim).
+        var seritler = new StackPanel { Spacing = 2, Margin = new Thickness(0, 2, 0, 0) };
+        foreach (var p in _projeler)
+        {
+            if (p.BaslangicTarihi is not { } b || p.TeslimTarihi is not { } t) continue;
+            if (gun < b.Date || gun > t.Date) continue;
+            var serit = new Border
+            {
+                Height = 3,
+                CornerRadius = new CornerRadius(2),
+                Background = new SolidColorBrush(DurumRengi(p), 0.55)
+            };
+            ToolTip.SetTip(serit, $"{p.Ad}: {Proje.TarihYazisi(b)} → {Proje.TarihYazisi(t)}");
+            seritler.Children.Add(serit);
+        }
+        DockPanel.SetDock(seritler, Dock.Bottom);
+        dock.Children.Add(seritler);
+
+        var etiketler = new StackPanel { Spacing = 2 };
+        const int enFazla = 3;
+        foreach (var (p, tur) in olaylar.Take(enFazla))
+            etiketler.Children.Add(ProjeEtiketi(p, tur));
+        if (olaylar.Count > enFazla)
+        {
+            var kalan = olaylar.Skip(enFazla).ToList();
+            var dahaFazla = new TextBlock
+            {
+                Text = $"+{kalan.Count} daha",
+                FontSize = 11,
+                Foreground = Brush.Parse("#718096")
+            };
+            ToolTip.SetTip(dahaFazla, string.Join("\n", kalan.Select(o => $"{OlayIsareti(o.tur)} {o.p.Ad}")));
+            etiketler.Children.Add(dahaFazla);
+        }
+        dock.Children.Add(etiketler);
+
+        return new Border
+        {
+            Background = bugun ? Brush.Parse("#EEF3FE") : Brushes.White,
+            BorderBrush = bugun ? Brush.Parse("#2F6FED") : KenarRengi,
+            BorderThickness = new Thickness(bugun ? 2 : 1),
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(4),
+            MinHeight = 78,
+            Opacity = buAy ? 1 : 0.45,
+            ClipToBounds = true,
+            Child = dock
+        };
+    }
+
+    private Control ProjeEtiketi(Proje p, OlayTuru tur)
+    {
+        var renk = DurumRengi(p);
+        var eklendi = tur == OlayTuru.Eklendi;
+
+        var etiket = new Border
+        {
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(4, 1),
+            Background = eklendi ? Brush.Parse("#F1F3F7") : new SolidColorBrush(renk, tur == OlayTuru.Teslim ? 1 : 0.16),
+            Cursor = new Cursor(StandardCursorType.Hand),
+            Child = new TextBlock
+            {
+                Text = $"{OlayIsareti(tur)} {p.Ad}",
+                FontSize = 11,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                Foreground = eklendi ? Brush.Parse("#4A5568")
+                    : tur == OlayTuru.Teslim ? Brushes.White : new SolidColorBrush(renk)
+            }
+        };
+
+        var neZaman = tur switch
+        {
+            OlayTuru.Eklendi => "Eklendi",
+            OlayTuru.Baslangic => "Başlangıç",
+            _ => "Teslim"
+        };
+        ToolTip.SetTip(etiket,
+            $"{p.Ad} — {neZaman}\n{Proje.DurumYazisi(p.Durum)} · %{p.Ilerleme} · {p.Sorumlu}"
+            + (p.TeslimOzeti.Length > 0 ? $"\n{p.TeslimOzeti}" : ""));
+        etiket.PointerPressed += (_, _) => ProjeyiAc(p);
+        return etiket;
+    }
+
+    private void TeslimListesiniCiz()
+    {
+        TeslimListesi.Children.Clear();
+
+        var acik = _projeler
+            .Where(p => p.TeslimTarihi != null && p.Durum != ProjeDurumu.Tamamlandi)
+            .OrderBy(p => p.TeslimTarihi)
+            .ToList();
+
+        if (acik.Count == 0)
+        {
+            TeslimListesi.Children.Add(new TextBlock
+            {
+                Text = "Teslim tarihi girilmiş açık proje yok. Projeler sekmesinde bir projeye teslim tarihi ver.",
+                FontSize = 13, Foreground = Brush.Parse("#718096"), TextWrapping = TextWrapping.Wrap
+            });
+            return;
+        }
+
+        foreach (var p in acik)
+        {
+            var renk = DurumRengi(p);
+            var satir = new Border
+            {
+                BorderBrush = new SolidColorBrush(renk),
+                BorderThickness = new Thickness(4, 0, 0, 0),
+                Background = Brush.Parse("#F8FAFC"),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(10, 6),
+                Cursor = new Cursor(StandardCursorType.Hand),
+                Child = new StackPanel
+                {
+                    Spacing = 2,
+                    Children =
+                    {
+                        new TextBlock { Text = p.Ad, FontSize = 14, FontWeight = FontWeight.SemiBold,
+                                        Foreground = Brush.Parse("#1A202C"), TextTrimming = TextTrimming.CharacterEllipsis },
+                        new TextBlock { Text = $"{p.TeslimTarihi!.Value.ToString("dd MMMM ddd", Tr)}  ·  {p.TeslimOzeti}",
+                                        FontSize = 12,
+                                        Foreground = p.Gecikti ? Brush.Parse("#C62828") : Brush.Parse("#4A5568") }
+                    }
+                }
+            };
+            satir.PointerPressed += (_, _) => ProjeyiAc(p);
+            TeslimListesi.Children.Add(satir);
+        }
+    }
+
+    private void AciklamalariCiz()
+    {
+        (string metin, Color renk)[] satirlar =
+        {
+            ("Planlandı", Color.Parse("#7C5CD6")),
+            ("Devam ediyor", Color.Parse("#2F6FED")),
+            ("Tamamlandı", Color.Parse("#2E9E5B")),
+            ("Gecikmiş teslim", Color.Parse("#C62828"))
+        };
+        foreach (var (metin, renk) in satirlar)
+            Aciklamalar.Children.Add(new StackPanel
+            {
+                Orientation = Orientation.Horizontal, Spacing = 8,
+                Children =
+                {
+                    new Border { Width = 12, Height = 12, CornerRadius = new CornerRadius(3),
+                                 Background = new SolidColorBrush(renk), VerticalAlignment = VerticalAlignment.Center },
+                    new TextBlock { Text = metin, FontSize = 13, Foreground = Brush.Parse("#4A5568") }
+                }
+            });
+
+        Aciklamalar.Children.Add(new TextBlock
+        {
+            Text = "＋ eklendi   ▸ başlangıç   ⚑ teslim\nAlttaki ince şerit: projenin süren günleri.",
+            FontSize = 13, Foreground = Brush.Parse("#4A5568"), Margin = new Thickness(0, 6, 0, 0)
+        });
+    }
+
+    /// <summary>Takvimden tıklanan projeyi Projeler sekmesinde seçili hale getirir.</summary>
+    private void ProjeyiAc(Proje p)
+    {
+        AramaKutusu.Text = "";
+        DurumFiltresi.SelectedIndex = 0;
+        ListeyiYenile();
+        Sekmeler.SelectedIndex = 0;
+        ProjeListesi.SelectedItem = p;
+        ProjeListesi.ScrollIntoView(p);
     }
 
     // ---------- Mesaj alanı ----------

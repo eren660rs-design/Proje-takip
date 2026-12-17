@@ -309,13 +309,13 @@ public partial class MainWindow : Window
 
     // ---------- Takvim ----------
 
-    private static readonly IBrush KenarRengi = Brush.Parse("#E2E8F0");
+    private static readonly IBrush KenarRengi = Brush.Parse("#E6E3FA");
 
     private static Color DurumRengi(Proje p) =>
         p.Gecikti ? Color.Parse("#C62828") : p.Durum switch
         {
-            ProjeDurumu.Planlandi => Color.Parse("#7C5CD6"),
-            ProjeDurumu.DevamEdiyor => Color.Parse("#2F6FED"),
+            ProjeDurumu.Planlandi => Color.Parse("#8C4DE6"),
+            ProjeDurumu.DevamEdiyor => Color.Parse("#5B5BEA"),
             _ => Color.Parse("#2E9E5B")
         };
 
@@ -364,7 +364,7 @@ public partial class MainWindow : Window
             Text = gun.Day.ToString(),
             FontSize = 13,
             FontWeight = bugun ? FontWeight.Bold : FontWeight.Normal,
-            Foreground = bugun ? Brush.Parse("#2F6FED") : Brush.Parse("#4A5568"),
+            Foreground = bugun ? Brush.Parse("#5B5BEA") : Brush.Parse("#4A5568"),
             Margin = new Thickness(2, 0, 0, 2)
         };
         DockPanel.SetDock(gunNo, Dock.Top);
@@ -408,8 +408,8 @@ public partial class MainWindow : Window
 
         return new Border
         {
-            Background = bugun ? Brush.Parse("#EEF3FE") : Brushes.White,
-            BorderBrush = bugun ? Brush.Parse("#2F6FED") : KenarRengi,
+            Background = bugun ? Brush.Parse("#F0EEFE") : Brushes.White,
+            BorderBrush = bugun ? Brush.Parse("#5B5BEA") : KenarRengi,
             BorderThickness = new Thickness(bugun ? 2 : 1),
             CornerRadius = new CornerRadius(8),
             Padding = new Thickness(4),
@@ -506,8 +506,8 @@ public partial class MainWindow : Window
     {
         (string metin, Color renk)[] satirlar =
         {
-            ("Planlandı", Color.Parse("#7C5CD6")),
-            ("Devam ediyor", Color.Parse("#2F6FED")),
+            ("Planlandı", Color.Parse("#8C4DE6")),
+            ("Devam ediyor", Color.Parse("#5B5BEA")),
             ("Tamamlandı", Color.Parse("#2E9E5B")),
             ("Gecikmiş teslim", Color.Parse("#C62828"))
         };
@@ -550,7 +550,7 @@ public partial class MainWindow : Window
         {
             MesajTuru.Basari => "#E3F4E8",
             MesajTuru.Hata => "#FDECEC",
-            _ => "#E8EEF9"
+            _ => "#EEECFD"
         }));
     }
 }

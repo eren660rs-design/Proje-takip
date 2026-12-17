@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.Json.Serialization;
 
 namespace ProjeTakip.Models;
@@ -62,6 +63,12 @@ public class Proje
             };
         }
     }
+
+    [JsonIgnore] public string DurumMetni => DurumYazisi(Durum);
+    [JsonIgnore] public string IlerlemeMetni => $"%{Ilerleme}";
+    [JsonIgnore] public bool NotVar => !string.IsNullOrWhiteSpace(Not);
+    [JsonIgnore] public string AltSatir =>
+        string.Join("  ·  ", new[] { Sorumlu, TeslimOzeti }.Where(x => !string.IsNullOrWhiteSpace(x)));
 
     // ListBox her kaydı bu metinle gösterir.
     public override string ToString()

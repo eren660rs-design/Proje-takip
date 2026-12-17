@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 
 namespace ProjeTakip.Models;
 
@@ -37,12 +38,15 @@ public class Proje
     public static string TarihYazisi(DateTime? t) => t?.ToString("dd.MM.yyyy") ?? "—";
 
     /// <summary>Tamamlanmamış ve teslim günü geçmiş mi?</summary>
+    [JsonIgnore]
     public bool Gecikti => Durum != ProjeDurumu.Tamamlandi
                            && TeslimTarihi is { } t && t.Date < DateTime.Today;
 
     /// <summary>Teslime kalan gün; teslim tarihi yoksa null.</summary>
+    [JsonIgnore]
     public int? KalanGun => TeslimTarihi is { } t ? (t.Date - DateTime.Today).Days : null;
 
+    [JsonIgnore]
     public string TeslimOzeti
     {
         get

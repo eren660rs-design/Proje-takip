@@ -19,10 +19,15 @@ public class JsonDepo
 
     public JsonDepo(string dosyaAdi = "projeler.json")
     {
-        DosyaYolu = Path.Combine(AppContext.BaseDirectory, dosyaAdi);
+        // Kayıtlar kullanıcının uygulama verisi klasöründe tutulur
+        // (macOS: ~/Library/Application Support/ProjeTakip, Windows: %APPDATA%\ProjeTakip).
+        var klasor = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjeTakip");
+        Directory.CreateDirectory(klasor);
+        DosyaYolu = Path.Combine(klasor, dosyaAdi);
     }
 
-     public List<Proje> Yukle(out string? hata)
+    public List<Proje> Yukle(out string? hata)
     {
         hata = null;
         if (!File.Exists(DosyaYolu))

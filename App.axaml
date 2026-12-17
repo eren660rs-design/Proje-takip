@@ -4,6 +4,78 @@
              RequestedThemeVariant="Default">
              <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
+    <!-- Açık / koyu tema renkleri -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="Renk.Arkaplan" Color="#F5F4FD"/>
+                    <SolidColorBrush x:Key="Renk.Kart" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="Renk.Yazi" Color="#1A202C"/>
+                    <SolidColorBrush x:Key="Renk.YaziIkincil" Color="#4A5568"/>
+                    <SolidColorBrush x:Key="Renk.YaziSoluk" Color="#718096"/>
+                    <SolidColorBrush x:Key="Renk.Vurgu" Color="#5B5BEA"/>
+                    <SolidColorBrush x:Key="Renk.YumusakZemin" Color="#ECE9FD"/>
+                    <SolidColorBrush x:Key="Renk.YumusakYazi" Color="#4B3FC8"/>
+                    <SolidColorBrush x:Key="Renk.YumusakHoverZemin" Color="#E0DBFC"/>
+                    <SolidColorBrush x:Key="Renk.YumusakHoverYazi" Color="#3D32B0"/>
+                    <SolidColorBrush x:Key="Renk.CipYazi" Color="#5B4BD8"/>
+                    <SolidColorBrush x:Key="Renk.ListeHover" Color="#F3F1FE"/>
+                    <SolidColorBrush x:Key="Renk.ListeSeciliHover" Color="#E4E0FC"/>
+                    <SolidColorBrush x:Key="Renk.CubukZemin" Color="#E6E3FA"/>
+                    <SolidColorBrush x:Key="Renk.MesajZemin" Color="#EEECFD"/>
+                    <SolidColorBrush x:Key="Renk.MesajBasari" Color="#E3F4E8"/>
+                    <SolidColorBrush x:Key="Renk.TehlikeZemin" Color="#FDECEC"/>
+                    <SolidColorBrush x:Key="Renk.TehlikeHoverZemin" Color="#FBDADA"/>
+                    <SolidColorBrush x:Key="Renk.TehlikeYazi" Color="#C62828"/>
+                    <SolidColorBrush x:Key="Renk.TehlikeHoverYazi" Color="#A61F1F"/>
+                    <SolidColorBrush x:Key="Renk.OnayYazi" Color="#7A1C1C"/>
+                    <SolidColorBrush x:Key="Renk.TakvimHucre" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="Renk.TakvimBugun" Color="#F0EEFE"/>
+                    <SolidColorBrush x:Key="Renk.TakvimKenar" Color="#E6E3FA"/>
+                    <SolidColorBrush x:Key="Renk.EklendiZemin" Color="#F1F3F7"/>
+                    <SolidColorBrush x:Key="Renk.SatirZemin" Color="#F8FAFC"/>
+                    <SolidColorBrush x:Key="Renk.DurumPlanlandi" Color="#8C4DE6"/>
+                    <SolidColorBrush x:Key="Renk.DurumDevam" Color="#5B5BEA"/>
+                    <SolidColorBrush x:Key="Renk.DurumTamam" Color="#2E9E5B"/>
+                    <SolidColorBrush x:Key="Renk.DurumGecikti" Color="#C62828"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="Renk.Arkaplan" Color="#0F0E1A"/>
+                    <SolidColorBrush x:Key="Renk.Kart" Color="#1A1830"/>
+                    <SolidColorBrush x:Key="Renk.Yazi" Color="#F1F0FA"/>
+                    <SolidColorBrush x:Key="Renk.YaziIkincil" Color="#B4B0D0"/>
+                    <SolidColorBrush x:Key="Renk.YaziSoluk" Color="#8A86A8"/>
+                    <SolidColorBrush x:Key="Renk.Vurgu" Color="#8B8BFF"/>
+                    <SolidColorBrush x:Key="Renk.YumusakZemin" Color="#2A2650"/>
+                    <SolidColorBrush x:Key="Renk.YumusakYazi" Color="#C9C2FF"/>
+                    <SolidColorBrush x:Key="Renk.YumusakHoverZemin" Color="#34306A"/>
+                    <SolidColorBrush x:Key="Renk.YumusakHoverYazi" Color="#E2DDFF"/>
+                    <SolidColorBrush x:Key="Renk.CipYazi" Color="#C9C2FF"/>
+                    <SolidColorBrush x:Key="Renk.ListeHover" Color="#221F3E"/>
+                    <SolidColorBrush x:Key="Renk.ListeSeciliHover" Color="#353068"/>
+                    <SolidColorBrush x:Key="Renk.CubukZemin" Color="#2A2650"/>
+                    <SolidColorBrush x:Key="Renk.MesajZemin" Color="#221F3E"/>
+                    <SolidColorBrush x:Key="Renk.MesajBasari" Color="#14301F"/>
+                    <SolidColorBrush x:Key="Renk.TehlikeZemin" Color="#3A1A22"/>
+                    <SolidColorBrush x:Key="Renk.TehlikeHoverZemin" Color="#4A2230"/>
+                    <SolidColorBrush x:Key="Renk.TehlikeYazi" Color="#FF6B6B"/>
+                    <SolidColorBrush x:Key="Renk.TehlikeHoverYazi" Color="#FF8A8A"/>
+                    <SolidColorBrush x:Key="Renk.OnayYazi" Color="#FFC2CC"/>
+                    <SolidColorBrush x:Key="Renk.TakvimHucre" Color="#1E1C36"/>
+                    <SolidColorBrush x:Key="Renk.TakvimBugun" Color="#2D2858"/>
+                    <SolidColorBrush x:Key="Renk.TakvimKenar" Color="#2E2B4D"/>
+                    <SolidColorBrush x:Key="Renk.EklendiZemin" Color="#2A2840"/>
+                    <SolidColorBrush x:Key="Renk.SatirZemin" Color="#221F3E"/>
+                    <SolidColorBrush x:Key="Renk.DurumPlanlandi" Color="#B07CFF"/>
+                    <SolidColorBrush x:Key="Renk.DurumDevam" Color="#8B8BFF"/>
+                    <SolidColorBrush x:Key="Renk.DurumTamam" Color="#3FC57A"/>
+                    <SolidColorBrush x:Key="Renk.DurumGecikti" Color="#FF6B6B"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
     <Application.Styles>
         <FluentTheme>
             <FluentTheme.Palettes>

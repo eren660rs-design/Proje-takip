@@ -5,8 +5,7 @@
         Title="Proje Takipçisi"
         Width="1100" Height="900"
         MinWidth="940" MinHeight="600"
-        Background="#F5F4FD"
-        RequestedThemeVariant="Light">
+        Background="{DynamicResource Renk.Arkaplan}">
 
     <Window.Resources>
         <!-- Uygulama ikonundaki çivit → mor geçiş -->
@@ -30,12 +29,12 @@
             <Setter Property="Padding" Value="16,10"/>
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="FontSize" Value="15"/>
-            <Setter Property="Background" Value="#ECE9FD"/>
-            <Setter Property="Foreground" Value="#4B3FC8"/>
+            <Setter Property="Background" Value="{DynamicResource Renk.YumusakZemin}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Renk.YumusakYazi}"/>
         </Style>
         <Style Selector="Button:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#E0DBFC"/>
-            <Setter Property="Foreground" Value="#3D32B0"/>
+            <Setter Property="Background" Value="{DynamicResource Renk.YumusakHoverZemin}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Renk.YumusakHoverYazi}"/>
         </Style>
         <!-- Ana işlem: tek belirgin vurgu rengi -->
         <Style Selector="Button.primary">
@@ -51,13 +50,23 @@
             <Setter Property="Background" Value="{StaticResource MarkaGecisKoyu}"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
+        <!-- Başlıktaki tema butonu -->
+        <Style Selector="Button.tema">
+            <Setter Property="Background" Value="#26FFFFFF"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.tema:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#40FFFFFF"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
         <Style Selector="Button.danger">
-            <Setter Property="Background" Value="#FDECEC"/>
-            <Setter Property="Foreground" Value="#C62828"/>
+            <Setter Property="Background" Value="{DynamicResource Renk.TehlikeZemin}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Renk.TehlikeYazi}"/>
         </Style>
         <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#FBDADA"/>
-            <Setter Property="Foreground" Value="#A61F1F"/>
+            <Setter Property="Background" Value="{DynamicResource Renk.TehlikeHoverZemin}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Renk.TehlikeHoverYazi}"/>
         </Style>
         <Style Selector="Button.dangerSolid">
             <Setter Property="Background" Value="#C62828"/>
@@ -69,7 +78,7 @@
         </Style>
         <!-- Kart yüzeyi -->
         <Style Selector="Border.card">
-            <Setter Property="Background" Value="White"/>
+            <Setter Property="Background" Value="{DynamicResource Renk.Kart}"/>
             <Setter Property="CornerRadius" Value="20"/>
             <Setter Property="Padding" Value="20"/>
             <Setter Property="BoxShadow" Value="0 4 18 0 #145B5BEA"/>
@@ -79,7 +88,7 @@
             <Setter Property="Height" Value="10"/>
             <Setter Property="MinHeight" Value="10"/>
             <Setter Property="CornerRadius" Value="5"/>
-            <Setter Property="Background" Value="#E6E3FA"/>
+            <Setter Property="Background" Value="{DynamicResource Renk.CubukZemin}"/>
             <Setter Property="Foreground" Value="{StaticResource CubukGecis}"/>
         </Style>
         <!-- Liste satırları -->
@@ -89,17 +98,17 @@
             <Setter Property="CornerRadius" Value="14"/>
         </Style>
         <Style Selector="ListBox#ProjeListesi ListBoxItem:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#F3F1FE"/>
+            <Setter Property="Background" Value="{DynamicResource Renk.ListeHover}"/>
         </Style>
         <Style Selector="ListBox#ProjeListesi ListBoxItem:selected /template/ ContentPresenter">
-            <Setter Property="Background" Value="#ECE9FD"/>
+            <Setter Property="Background" Value="{DynamicResource Renk.YumusakZemin}"/>
         </Style>
         <Style Selector="ListBox#ProjeListesi ListBoxItem:selected:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#E4E0FC"/>
+            <Setter Property="Background" Value="{DynamicResource Renk.ListeSeciliHover}"/>
         </Style>
         <!-- Sekmeler -->
         <Style Selector="TabItem:selected">
-            <Setter Property="Foreground" Value="#5B5BEA"/>
+            <Setter Property="Foreground" Value="{DynamicResource Renk.Vurgu}"/>
         </Style>
         <Style Selector="TabItem:selected /template/ Border#PART_SelectedPipe">
             <Setter Property="Background" Value="{StaticResource CubukGecis}"/>
@@ -109,13 +118,13 @@
         </Style>
         <Style Selector="TextBlock.label">
             <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Foreground" Value="#4A5568"/>
+            <Setter Property="Foreground" Value="{DynamicResource Renk.YaziIkincil}"/>
             <Setter Property="Margin" Value="0,0,0,4"/>
         </Style>
         <Style Selector="TextBlock.cardTitle">
             <Setter Property="FontSize" Value="18"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#1A202C"/>
+            <Setter Property="Foreground" Value="{DynamicResource Renk.Yazi}"/>
         </Style>
     </Window.Styles>
 
@@ -125,7 +134,7 @@
             <!-- Başlık -->
             <Border Grid.Row="0" Background="{StaticResource MarkaGecis}" CornerRadius="24"
                     Padding="24,20" Margin="0,0,0,12" BoxShadow="0 8 24 0 #335B5BEA">
-                <Grid ColumnDefinitions="Auto,20,*">
+                <Grid ColumnDefinitions="Auto,20,*,Auto">
                     <!-- Logo: ikondaki üç ilerleme çubuğu -->
                     <Border Width="64" Height="64" CornerRadius="16" Background="#26FFFFFF"
                             VerticalAlignment="Center">
@@ -149,6 +158,8 @@
                         <TextBlock Text="Projelerini ekle, ilerlemesini güncelle, tarihlerini takvimden takip et."
                                    FontSize="16" Foreground="#E6E3FF" TextWrapping="Wrap"/>
                     </StackPanel>
+                    <Button Grid.Column="3" x:Name="TemaButonu" Classes="tema" VerticalAlignment="Center"
+                            ToolTip.Tip="Tema: Sistem → Açık → Koyu"/>
                 </Grid>
             </Border>
 
@@ -177,7 +188,7 @@
                     <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
                         <TextBlock Classes="cardTitle" Text="Projeler"/>
                         <TextBlock Grid.Column="1" x:Name="SayacMetni" FontSize="14"
-                                   Foreground="#718096" VerticalAlignment="Center"/>
+                                   Foreground="{DynamicResource Renk.YaziSoluk}" VerticalAlignment="Center"/>
                     </Grid>
                     <ListBox Grid.Row="1" x:Name="ProjeListesi" FontSize="16"
                              Background="Transparent" MinHeight="200">
@@ -186,23 +197,23 @@
                                 <StackPanel Spacing="8">
                                     <Grid ColumnDefinitions="*,Auto,10,Auto">
                                         <TextBlock Text="{Binding Ad}" FontSize="16" FontWeight="SemiBold"
-                                                   Foreground="#1A202C" TextTrimming="CharacterEllipsis"/>
+                                                   Foreground="{DynamicResource Renk.Yazi}" TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Grid.Column="1" Text="📝" FontSize="13"
                                                    IsVisible="{Binding NotVar}" VerticalAlignment="Center"/>
                                         <Border Grid.Column="3" CornerRadius="10" Padding="10,2"
-                                                Background="#ECE9FD" VerticalAlignment="Center">
+                                                Background="{DynamicResource Renk.YumusakZemin}" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding DurumMetni}" FontSize="12"
-                                                       FontWeight="SemiBold" Foreground="#5B4BD8"/>
+                                                       FontWeight="SemiBold" Foreground="{DynamicResource Renk.CipYazi}"/>
                                         </Border>
                                     </Grid>
                                     <Grid ColumnDefinitions="*,12,44">
                                         <ProgressBar Classes="cubuk" Minimum="0" Maximum="100"
                                                      Value="{Binding Ilerleme}" VerticalAlignment="Center"/>
                                         <TextBlock Grid.Column="2" Text="{Binding IlerlemeMetni}" FontSize="13"
-                                                   FontWeight="SemiBold" Foreground="#5B5BEA"
+                                                   FontWeight="SemiBold" Foreground="{DynamicResource Renk.Vurgu}"
                                                    HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                     </Grid>
-                                    <TextBlock Text="{Binding AltSatir}" FontSize="13" Foreground="#718096"
+                                    <TextBlock Text="{Binding AltSatir}" FontSize="13" Foreground="{DynamicResource Renk.YaziSoluk}"
                                                TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </DataTemplate>
@@ -253,7 +264,7 @@
                                                 PlaceholderText="gg.aa.yyyy"/>
                         </StackPanel>
                     </Grid>
-                    <TextBlock x:Name="EklenmeMetni" FontSize="13" Foreground="#718096"/>
+                    <TextBlock x:Name="EklenmeMetni" FontSize="13" Foreground="{DynamicResource Renk.YaziSoluk}"/>
                     <StackPanel>
                         <TextBlock Classes="label" Text="Not (isteğe bağlı)"/>
                         <TextBox x:Name="NotKutusu" FontSize="15" Height="96"
@@ -269,11 +280,11 @@
                     </WrapPanel>
 
                     <!-- Silme onayı -->
-                    <Border x:Name="OnayPaneli" IsVisible="False" Background="#FDECEC"
+                    <Border x:Name="OnayPaneli" IsVisible="False" Background="{DynamicResource Renk.TehlikeZemin}"
                             CornerRadius="10" Padding="12">
                         <StackPanel Spacing="8">
                             <TextBlock x:Name="OnayMetni" TextWrapping="Wrap" FontSize="14"
-                                       Foreground="#7A1C1C"/>
+                                       Foreground="{DynamicResource Renk.OnayYazi}"/>
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button x:Name="SilOnayButonu" Classes="dangerSolid" Content="Evet, sil"/>
                                 <Button x:Name="SilIptalButonu" Content="İptal"/>
@@ -324,7 +335,7 @@
                                 <TextBlock Classes="cardTitle" Text="Gösterim"/>
                                 <StackPanel x:Name="Aciklamalar" Spacing="6"/>
                                 <TextBlock Text="Takvimdeki bir projeye tıklayınca Projeler sekmesinde açılır."
-                                           FontSize="13" Foreground="#718096" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                           FontSize="13" Foreground="{DynamicResource Renk.YaziSoluk}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -334,8 +345,8 @@
 
             <!-- Mesaj alanı -->
             <Border Grid.Row="2" x:Name="MesajKutusu" Margin="0,20,0,0"
-                    CornerRadius="10" Padding="14,10" Background="#EEECFD">
-                <TextBlock x:Name="MesajMetni" FontSize="15" Foreground="#1A202C" TextWrapping="Wrap"/>
+                    CornerRadius="10" Padding="14,10" Background="{DynamicResource Renk.MesajZemin}">
+                <TextBlock x:Name="MesajMetni" FontSize="15" Foreground="{DynamicResource Renk.Yazi}" TextWrapping="Wrap"/>
             </Border>
         </Grid>
     </ScrollViewer>

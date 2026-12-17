@@ -9,6 +9,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 using ProjeTakip.Models;
 using ProjeTakip.Services;
 
@@ -47,6 +48,9 @@ public partial class MainWindow : Window
         OncekiAyButonu.Click += (_, _) => { _takvimAyi = _takvimAyi.AddMonths(-1); TakvimiCiz(); };
         SonrakiAyButonu.Click += (_, _) => { _takvimAyi = _takvimAyi.AddMonths(1); TakvimiCiz(); };
         BugunButonu.Click += (_, _) => { _takvimAyi = new(DateTime.Today.Year, DateTime.Today.Month, 1); TakvimiCiz(); };
+        TemaButonu.Click += (_, _) => TemayiDegistir();
+        ActualThemeVariantChanged += (_, _) => TemaDegisti();
+        TemayiYukle();
         AciklamalariCiz();
 
         ListeyiYenile();
@@ -309,14 +313,18 @@ public partial class MainWindow : Window
 
     // ---------- Takvim ----------
 
-    private static readonly IBrush KenarRengi = Brush.Parse("#E6E3FA");
+    /// <summary>Etkin temadaki (açık/koyu) renk fırçası; anahtarlar App.axaml'da.</summary>
+    private IBrush R(string ad) =>
+        this.TryFindResource("Renk." + ad, ActualThemeVariant, out var v) && v is IBrush b ? b : Brushes.Gray;
 
-    private static Color DurumRengi(Proje p) =>
-        p.Gecikti ? Color.Parse("#C62828") : p.Durum switch
+    private Color RenkDegeri(string ad) => R(ad) is ISolidColorBrush b ? b.Color : Colors.Gray;
+
+    private Color DurumRengi(Proje p) =>
+        p.Gecikti ? RenkDegeri("DurumGecikti") : p.Durum switch
         {
-            ProjeDurumu.Planlandi => Color.Parse("#8C4DE6"),
-            ProjeDurumu.DevamEdiyor => Color.Parse("#5B5BEA"),
-            _ => Color.Parse("#2E9E5B")
+            ProjeDurumu.Planlandi => RenkDegeri("DurumPlanlandi"),
+            ProjeDurumu.DevamEdiyor => RenkDegeri("DurumDevam"),
+            _ => RenkDegeri("DurumTamam")
         };
 
     private enum OlayTuru { Eklendi, Baslangic, Teslim }
@@ -364,7 +372,7 @@ public partial class MainWindow : Window
             Text = gun.Day.ToString(),
             FontSize = 13,
             FontWeight = bugun ? FontWeight.Bold : FontWeight.Normal,
-            Foreground = bugun ? Brush.Parse("#5B5BEA") : Brush.Parse("#4A5568"),
+            Foreground = bugun ? R("Vurgu") : R("YaziIkincil"),
             Margin = new Thickness(2, 0, 0, 2)
         };
         DockPanel.SetDock(gunNo, Dock.Top);
@@ -399,7 +407,7 @@ public partial class MainWindow : Window
             {
                 Text = $"+{kalan.Count} daha",
                 FontSize = 11,
-                Foreground = Brush.Parse("#718096")
+                Foreground = R("YaziSoluk")
             };
             ToolTip.SetTip(dahaFazla, string.Join("\n", kalan.Select(o => $"{OlayIsareti(o.tur)} {o.p.Ad}")));
             etiketler.Children.Add(dahaFazla);
@@ -408,8 +416,8 @@ public partial class MainWindow : Window
 
         return new Border
         {
-            Background = bugun ? Brush.Parse("#F0EEFE") : Brushes.White,
-            BorderBrush = bugun ? Brush.Parse("#5B5BEA") : KenarRengi,
+            Background = bugun ? R("TakvimBugun") : R("TakvimHucre"),
+            BorderBrush = bugun ? R("Vurgu") : R("TakvimKenar"),
             BorderThickness = new Thickness(bugun ? 2 : 1),
             CornerRadius = new CornerRadius(8),
             Padding = new Thickness(4),
@@ -429,14 +437,14 @@ public partial class MainWindow : Window
         {
             CornerRadius = new CornerRadius(4),
             Padding = new Thickness(4, 1),
-            Background = eklendi ? Brush.Parse("#F1F3F7") : new SolidColorBrush(renk, tur == OlayTuru.Teslim ? 1 : 0.16),
+            Background = eklendi ? R("EklendiZemin") : new SolidColorBrush(renk, tur == OlayTuru.Teslim ? 1 : 0.16),
             Cursor = new Cursor(StandardCursorType.Hand),
             Child = new TextBlock
             {
                 Text = $"{OlayIsareti(tur)} {p.Ad}",
                 FontSize = 11,
                 TextTrimming = TextTrimming.CharacterEllipsis,
-                Foreground = eklendi ? Brush.Parse("#4A5568")
+                Foreground = eklendi ? R("YaziIkincil")
                     : tur == OlayTuru.Teslim ? Brushes.White : new SolidColorBrush(renk)
             }
         };
@@ -468,7 +476,7 @@ public partial class MainWindow : Window
             TeslimListesi.Children.Add(new TextBlock
             {
                 Text = "Teslim tarihi girilmiş açık proje yok. Projeler sekmesinde bir projeye teslim tarihi ver.",
-                FontSize = 13, Foreground = Brush.Parse("#718096"), TextWrapping = TextWrapping.Wrap
+                FontSize = 13, Foreground = R("YaziSoluk"), TextWrapping = TextWrapping.Wrap
             });
             return;
         }
@@ -480,7 +488,7 @@ public partial class MainWindow : Window
             {
                 BorderBrush = new SolidColorBrush(renk),
                 BorderThickness = new Thickness(4, 0, 0, 0),
-                Background = Brush.Parse("#F8FAFC"),
+                Background = R("SatirZemin"),
                 CornerRadius = new CornerRadius(6),
                 Padding = new Thickness(10, 6),
                 Cursor = new Cursor(StandardCursorType.Hand),
@@ -490,10 +498,10 @@ public partial class MainWindow : Window
                     Children =
                     {
                         new TextBlock { Text = p.Ad, FontSize = 14, FontWeight = FontWeight.SemiBold,
-                                        Foreground = Brush.Parse("#1A202C"), TextTrimming = TextTrimming.CharacterEllipsis },
+                                        Foreground = R("Yazi"), TextTrimming = TextTrimming.CharacterEllipsis },
                         new TextBlock { Text = $"{p.TeslimTarihi!.Value.ToString("dd MMMM ddd", Tr)}  ·  {p.TeslimOzeti}",
                                         FontSize = 12,
-                                        Foreground = p.Gecikti ? Brush.Parse("#C62828") : Brush.Parse("#4A5568") }
+                                        Foreground = p.Gecikti ? R("DurumGecikti") : R("YaziIkincil") }
                     }
                 }
             };
@@ -504,12 +512,13 @@ public partial class MainWindow : Window
 
     private void AciklamalariCiz()
     {
+        Aciklamalar.Children.Clear();
         (string metin, Color renk)[] satirlar =
         {
-            ("Planlandı", Color.Parse("#8C4DE6")),
-            ("Devam ediyor", Color.Parse("#5B5BEA")),
-            ("Tamamlandı", Color.Parse("#2E9E5B")),
-            ("Gecikmiş teslim", Color.Parse("#C62828"))
+            ("Planlandı", RenkDegeri("DurumPlanlandi")),
+            ("Devam ediyor", RenkDegeri("DurumDevam")),
+            ("Tamamlandı", RenkDegeri("DurumTamam")),
+            ("Gecikmiş teslim", RenkDegeri("DurumGecikti"))
         };
         foreach (var (metin, renk) in satirlar)
             Aciklamalar.Children.Add(new StackPanel
@@ -519,14 +528,14 @@ public partial class MainWindow : Window
                 {
                     new Border { Width = 12, Height = 12, CornerRadius = new CornerRadius(3),
                                  Background = new SolidColorBrush(renk), VerticalAlignment = VerticalAlignment.Center },
-                    new TextBlock { Text = metin, FontSize = 13, Foreground = Brush.Parse("#4A5568") }
+                    new TextBlock { Text = metin, FontSize = 13, Foreground = R("YaziIkincil") }
                 }
             });
 
         Aciklamalar.Children.Add(new TextBlock
         {
             Text = "＋ eklendi   ▸ başlangıç   ⚑ teslim\nAlttaki ince şerit: projenin süren günleri.",
-            FontSize = 13, Foreground = Brush.Parse("#4A5568"), Margin = new Thickness(0, 6, 0, 0)
+            FontSize = 13, Foreground = R("YaziIkincil"), Margin = new Thickness(0, 6, 0, 0)
         });
     }
 
@@ -543,14 +552,76 @@ public partial class MainWindow : Window
 
     // ---------- Mesaj alanı ----------
 
+    private MesajTuru _sonMesajTuru = MesajTuru.Bilgi;
+
     private void MesajGoster(string metin, MesajTuru tur)
     {
         MesajMetni.Text = metin;
-        MesajKutusu.Background = new SolidColorBrush(Color.Parse(tur switch
+        _sonMesajTuru = tur;
+        MesajRenginiUygula();
+    }
+
+    private void MesajRenginiUygula() =>
+        MesajKutusu.Background = R(_sonMesajTuru switch
         {
-            MesajTuru.Basari => "#E3F4E8",
-            MesajTuru.Hata => "#FDECEC",
-            _ => "#EEECFD"
-        }));
+            MesajTuru.Basari => "MesajBasari",
+            MesajTuru.Hata => "TehlikeZemin",
+            _ => "MesajZemin"
+        });
+
+    // ---------- Tema (Sistem / Açık / Koyu) ----------
+
+    private static readonly string TemaDosyasi = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjeTakip", "tema.txt");
+
+    private static readonly string[] Temalar = { "Sistem", "Açık", "Koyu" };
+    private int _tema;
+
+    private void TemayiYukle()
+    {
+        try
+        {
+            if (File.Exists(TemaDosyasi))
+                _tema = Math.Max(0, Array.IndexOf(Temalar, File.ReadAllText(TemaDosyasi).Trim()));
+        }
+        catch (IOException) { }
+        TemayiUygula();
+    }
+
+    private void TemayiDegistir()
+    {
+        _tema = (_tema + 1) % Temalar.Length;
+        TemayiUygula();
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(TemaDosyasi)!);
+            File.WriteAllText(TemaDosyasi, Temalar[_tema]);
+        }
+        catch (IOException) { }
+    }
+
+    private void TemayiUygula()
+    {
+        if (Application.Current is { } app)
+            app.RequestedThemeVariant = _tema switch
+            {
+                1 => ThemeVariant.Light,
+                2 => ThemeVariant.Dark,
+                _ => ThemeVariant.Default
+            };
+        TemaButonu.Content = _tema switch
+        {
+            1 => "☀  Açık",
+            2 => "☾  Koyu",
+            _ => "◐  Sistem"
+        };
+    }
+
+    /// <summary>Tema değişince kodla çizilen parçaları yeni renklerle yeniden çiz.</summary>
+    private void TemaDegisti()
+    {
+        TakvimiCiz();
+        AciklamalariCiz();
+        MesajRenginiUygula();
     }
 }
